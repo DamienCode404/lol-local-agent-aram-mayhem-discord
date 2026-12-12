@@ -1,7 +1,7 @@
 # 🎮 LoL Local Agent — graphique de dégâts en fin de partie
 
 Petit agent Windows qui tourne **sur ton PC** pendant que tu joues. Quand TA partie se termine, il lit l'écran de fin
-du client League, génère un graphique des dégâts des 10 joueurs (toi surligné ★) et le poste dans ton salon Discord.
+du client League, génère un graphique des dégâts des 10 joueurs (toi et les joueurs dans le fichier friends.json surligné ★) et le poste dans ton salon Discord.
 
 - Uniquement **tes** parties, uniquement celles lancées **pendant que l'agent tourne** (aucun historique lu).
 - Aucune clé Riot nécessaire : il parle au client League local (API LCU).
