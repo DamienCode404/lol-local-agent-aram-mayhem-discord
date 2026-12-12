@@ -1,7 +1,7 @@
 # 🎮 LoL Local Agent — graphique de dégâts en fin de partie
 
 Petit agent Windows qui tourne **sur ton PC** pendant que tu joues. Quand TA partie se termine, il lit l'écran de fin
-du client League, génère un graphique des dégâts des 10 joueurs et le poste dans ton salon Discord.
+du client League, génère un graphique des dégâts des 10 joueurs (toi surligné ★) et le poste dans ton salon Discord.
 
 - Uniquement **tes** parties, uniquement celles lancées **pendant que l'agent tourne** (aucun historique lu).
 - Aucune clé Riot nécessaire : il parle au client League local (API LCU).
@@ -25,12 +25,6 @@ npm start        # lance l'agent, puis joue une partie
 ```
 Dans le terminal tu verras : `🎮 Partie en cours — file XXXX`, puis `🏁 Partie terminée`, puis `📨 Graphique envoyé`.
 Le numéro de file affiché est celui de ARAM Mayhem : mets-le dans `ONLY_QUEUE_IDS=` pour ignorer toutes les autres files.
-
-## Création des graphiques PNG (en cours d'amélioration)
-
-<img width="1000" height="784" alt="image" src="https://github.com/user-attachments/assets/44a7bdb7-3bd9-4fd4-9990-31c98b46e39a" />
-<img width="1000" height="784" alt="image" src="https://github.com/user-attachments/assets/867b86c1-f0d1-4cda-bc7e-1bc942a91d1d" />
-<img width="1000" height="784" alt="image" src="https://github.com/user-attachments/assets/29a5181d-331a-444c-98ee-16c2578475f3" />
 
 ## Si le graphique ne sort pas
 `DEBUG_DUMP=true` enregistre les réponses brutes du client dans `debug/`. Ces fichiers contiennent les pseudos des 10 joueurs :

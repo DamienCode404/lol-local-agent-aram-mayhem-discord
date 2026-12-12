@@ -1,67 +1,19 @@
-
 import fs from 'node:fs';
 import { config } from './config';
+import type { RenderedImage } from './report';
 
-interface ChartFile {
-  png: Buffer;
-  name: string;
-}
-
-export async function deliver(
-  files: ChartFile[],
-  embeds: Record<string, unknown>[],
-  id: string | number,
-) {
-  // Sauvegarde locale des graphiques
+export async function deliver(images: RenderedImage[], embeds: Record<string, unknown>[], id: string | number) {
   if (config.savePng) {
     fs.mkdirSync('out', { recursive: true });
-
-    for (const file of files) {
-      fs.writeFileSync(
-        `out/game-${id}-${file.name}`,
-        file.png,
-      );
-    }
+    for (const im of images) fs.writeFileSync(`out/game-${id}-${im.id}.png`, im.png);
   }
+  if (!config.webhookUrl) return 'saved';
 
-  // Aucun webhook configuré
-  if (!config.webhookUrl) {
-    return 'saved';
-  }
-
+  // Un seul appel webhook = un seul message Discord (1 embed, 1 image)
   const form = new FormData();
-
-  // Les trois embeds
-  form.append(
-    'payload_json',
-    JSON.stringify({
-      username: 'LoL Agent',
-      embeds,
-    }),
-  );
-
-  // Les pièces jointes
-  files.forEach((file, index) => {
-    form.append(
-      `files[${index}]`,
-      new Blob(
-        [new Uint8Array(file.png)],
-        { type: 'image/png' },
-      ),
-      file.name,
-    );
-  });
-
-  const res = await fetch(config.webhookUrl, {
-    method: 'POST',
-    body: form,
-  });
-
-  if (!res.ok) {
-    throw new Error(
-      `Webhook Discord : HTTP ${res.status} (URL révoquée ou salon supprimé ?)`,
-    );
-  }
-
+  form.append('payload_json', JSON.stringify({ username: 'LoL Agent', embeds }));
+  images.forEach((im, i) => form.append(`files[${i}]`, new Blob([new Uint8Array(im.png)], { type: 'image/png' }), im.name));
+  const res = await fetch(config.webhookUrl, { method: 'POST', body: form });
+  if (!res.ok) throw new Error(`Webhook Discord : HTTP ${res.status} (URL révoquée ou salon supprimé ?)`);
   return 'posted';
 }

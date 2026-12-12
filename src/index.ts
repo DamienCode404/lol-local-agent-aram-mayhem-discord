@@ -63,74 +63,23 @@ async function waitForStats(g: Current): Promise<Game | null> {
   return null;
 }
 
-
 async function finishGame(g: Current) {
-  if (
-    config.onlyQueueIds.length &&
-    g.queueId &&
-    !config.onlyQueueIds.includes(g.queueId)
-  ) {
+  if (config.onlyQueueIds.length && g.queueId && !config.onlyQueueIds.includes(g.queueId)) {
     log(`⏭️  File ${g.queueId} ignorée (ONLY_QUEUE_IDS)`);
     return;
   }
-
   log('🏁 Partie terminée, récupération des stats…');
-
   const game = await waitForStats(g);
-
-  if (!game) {
-    log('❌ Stats introuvables (partie annulée/remake ? voir le dossier debug/)');
-    return;
-  }
+  if (!game) { log('❌ Stats introuvables (partie annulée/remake ? voir le dossier debug/)'); return; }
 
   const id = game.gameId ?? g.gameId ?? Date.now();
-
-  if (done.has(Number(id))) {
-    return;
-  }
-
+  if (done.has(Number(id))) return; // jamais deux posts pour la même partie
   done.add(Number(id));
 
-  // Génération des trois graphiques et embeds
-  const report = await buildMessage(
-    game,
-    g.label,
-    (Date.now() - g.startedAt) / 1000,
-  );
-
-  // Préparation des trois pièces jointes
-  const files = [
-    {
-      png: report.png,
-      name: 'degats.png',
-    },
-    {
-      png: report.damageTakenPng,
-      name: 'degats-subis.png',
-    },
-    {
-      png: report.healingPng,
-      name: 'soins-boucliers.png',
-    },
-  ];
-
-  // Préparation des trois embeds
-  const embeds = [
-    report.embed,
-    report.damageTakenEmbed,
-    report.healingEmbed,
-  ];
-
-  // Envoi Discord ou sauvegarde locale
-  const how = await deliver(files, embeds, id);
-
-  if (how === 'posted') {
-    log('📨 Les 3 graphiques ont été envoyés sur Discord !');
-  } else {
-    log('💾 Les 3 graphiques ont été enregistrés dans out/ (pas de webhook configuré)');
-  }
+  const { images, embeds } = await buildMessage(game, g.label, (Date.now() - g.startedAt) / 1000);
+  const how = await deliver(images, embeds, id);
+  log(how === 'posted' ? '📨 Classement envoyé sur Discord (1 message) !' : '💾 Classement enregistré dans out/ (pas de webhook configuré)');
 }
-
 
 async function tick() {
   if (!creds) {

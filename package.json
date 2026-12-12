@@ -5,7 +5,8 @@
   "scripts": {
     "start": "tsx src/index.ts",
     "diag": "tsx src/diag.ts",
-    "demo": "tsx src/demo.ts"
+    "demo": "tsx src/demo.ts",
+    "explore": "tsx src/explore.ts"
   },
   "dependencies": {
     "@napi-rs/canvas": "^0.1.65",
